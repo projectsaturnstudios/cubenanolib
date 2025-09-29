@@ -12,6 +12,7 @@
     ],
     "require": {
         "php": "^8.2",
+        "projectsaturnstudios/rtx-php": "*",
         "projectsaturnstudios/ssd1306-php": "*"
     },
     "require-dev": {
@@ -35,10 +36,11 @@
     "extra": {
         "laravel": {
             "providers": [
-                "ProjectSaturnStudios\\CubeNanoLib\\CubeNanoServiceProvider"
+                "ProjectSaturnStudios\\CubeNanoLib\\Providers\\CubeNanoServiceProvider"
             ],
             "aliases": {
-                "CubeNano": "ProjectSaturnStudios\\CubeNanoLib\\Facades\\CubeNano"
+                "CubeNano": "ProjectSaturnStudios\\CubeNanoLib\\Support\\Facades\\CubeNano",
+                "OLED": "ProjectSaturnStudios\\CubeNanoLib\\Support\\Facades\\OLED"
             }
         }
     },

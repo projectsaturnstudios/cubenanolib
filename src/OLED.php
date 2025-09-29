@@ -4,17 +4,24 @@ declare(strict_types=1);
 namespace ProjectSaturnStudios\CubeNanoLib;
 
 use ProjectSaturnStudios\SSD1306\SSD1306;
-use RuntimeException;
-use InvalidArgumentException;
+use ProjectSaturnStudios\CubeNanoLib\Concerns\OledDisplay\Effects;
+use ProjectSaturnStudios\CubeNanoLib\Concerns\OledDisplay\Graphics;
+use ProjectSaturnStudios\CubeNanoLib\Concerns\OledDisplay\Viewport;
+use ProjectSaturnStudios\CubeNanoLib\Concerns\OledDisplay\Scrolling;
+use ProjectSaturnStudios\CubeNanoLib\Contracts\OLED as OLEDContract;
+use ProjectSaturnStudios\CubeNanoLib\Concerns\OledDisplay\TextRendering;
+use ProjectSaturnStudios\CubeNanoLib\Concerns\OledDisplay\BufferManagement;
 
 /**
- * Simple OLED Display Controller - 6 core functions only
+ * Enhanced OLED Display Controller - Extended functionality
  *
- * @version 3.0.0
+ * @version 4.0.0
  * @author Project Saturn Studios, LLC
  */
-class OLED
+class OLED implements OLEDContract
 {
+    use BufferManagement, Effects, Graphics, Scrolling, TextRendering, Viewport;
+
     private SSD1306 $display;
     private bool $debug;
 
@@ -37,7 +44,7 @@ class OLED
         );
 
         if ($this->debug) {
-            echo "OLED constructor: I2C bus {$i2cBus}, address 0x" . dechex($i2cAddress) . "\n";
+            dump("OLED constructor: I2C bus {$i2cBus}, address 0x" . dechex($i2cAddress) . "\n");
         }
     }
 
@@ -47,7 +54,7 @@ class OLED
     public function begin(): bool
     {
         if ($this->debug) {
-            echo "OLED: Initializing display\n";
+            dump("OLED: Initializing display\n");
         }
 
         $result = $this->display->begin();
@@ -55,10 +62,10 @@ class OLED
         if ($result) {
             $this->clear();
             if ($this->debug) {
-                echo "OLED initialized successfully\n";
+                dump("OLED initialized successfully\n");
             }
         } elseif (!$result && $this->debug) {
-            echo "OLED initialization failed\n";
+            dump("OLED initialization failed\n");
         }
 
         return $result;
@@ -75,81 +82,6 @@ class OLED
         $this->display->clear();
     }
 
-    /**
-     * Add text at specific X,Y coordinates
-     */
-    public function add_text(int $x, int $y, string $text, bool $refresh = false): void
-    {
-        if ($this->debug) {
-            echo "Adding text '{$text}' at ({$x}, {$y})\n";
-        }
-
-        $this->display->text($text, $x, $y);
-
-        if ($refresh) {
-            $this->refresh();
-        }
-    }
-
-    /**
-     * Add text at a specific line (1-4 for 32px display)
-     */
-    public function add_line(string $text, int $line, bool $refresh = false): void
-    {
-        if ($line < 1 || $line > 4) {
-            throw new InvalidArgumentException("Line number must be between 1 and 4 for 32px display");
-        }
-
-        // Calculate Y position - 8px spacing for 32px display
-        $y = ($line - 1) * 8;
-
-        if ($this->debug) {
-            echo "Adding line {$line}: '{$text}' at Y={$y}\n";
-        }
-
-        $this->display->text($text, 0, $y);
-
-        if ($refresh) {
-            $this->refresh();
-        }
-    }
-
-    /**
-     * Refresh/update the display
-     */
-    public function refresh(): void
-    {
-        if ($this->debug) {
-            echo "OLED display refreshed\n";
-        }
-        $this->display->display();
-    }
-
-    /**
-     * Main program loop with hot-plug support
-     * Equivalent to Python's main_program() method
-     */
-    public function mainProgram(): bool
-    {
-        try {
-            // Try to initialize if not already done
-            $state = $this->begin();
-
-            if ($state) {
-                if ($this->debug) {
-                    echo "OLED main program loop active\n";
-                }
-                return true;
-            }
-
-            return false;
-        } catch (\Exception $e) {
-            if ($this->debug) {
-                echo "OLED refresh error: " . $e->getMessage() . "\n";
-            }
-            return false;
-        }
-    }
 
     public static function boot(): void
     {
